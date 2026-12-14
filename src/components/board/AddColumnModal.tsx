@@ -15,13 +15,21 @@ const COLOR_PRESETS = [
 ];
 
 interface AddColumnModalProps {
+  column?: BoardColumn | null;
   onClose: () => void;
   onCreated: (column: BoardColumn) => void;
+  onUpdated?: (column: BoardColumn) => void;
 }
 
-export function AddColumnModal({ onClose, onCreated }: AddColumnModalProps) {
-  const [label, setLabel] = useState('');
-  const [color, setColor] = useState(COLOR_PRESETS[0]);
+export function AddColumnModal({
+  column = null,
+  onClose,
+  onCreated,
+  onUpdated,
+}: AddColumnModalProps) {
+  const isEdit = Boolean(column);
+  const [label, setLabel] = useState(column?.label ?? '');
+  const [color, setColor] = useState(column?.color ?? COLOR_PRESETS[0]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,19 +43,25 @@ export function AddColumnModal({ onClose, onCreated }: AddColumnModalProps) {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/columns', {
-        method: 'POST',
+      const endpoint = isEdit ? `/api/columns/${column!.id}` : '/api/columns';
+      const method = isEdit ? 'PATCH' : 'POST';
+      const res = await fetch(endpoint, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ label: label.trim(), color }),
       });
       const json = (await res.json()) as { column?: BoardColumn; error?: string };
       if (!res.ok || !json.column) {
-        setError(json.error ?? 'Failed to add column.');
+        setError(json.error ?? 'Failed to save column.');
         return;
       }
-      onCreated(json.column);
+      if (isEdit && onUpdated) {
+        onUpdated(json.column);
+      } else {
+        onCreated(json.column);
+      }
     } catch {
-      setError('Network error while creating column.');
+      setError('Network error while saving column.');
     } finally {
       setSubmitting(false);
     }
@@ -70,7 +84,7 @@ export function AddColumnModal({ onClose, onCreated }: AddColumnModalProps) {
             id="add-column-title"
             className="text-base font-semibold text-slate-900 dark:text-zinc-100"
           >
-            Add Column
+            {isEdit ? 'Edit Column' : 'Add Column'}
           </h2>
           <button
             type="button"
@@ -145,7 +159,7 @@ export function AddColumnModal({ onClose, onCreated }: AddColumnModalProps) {
               disabled={submitting}
               className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
             >
-              {submitting ? 'Adding...' : 'Add Column'}
+              {submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Column'}
             </button>
           </div>
         </form>

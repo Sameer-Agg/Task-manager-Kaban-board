@@ -4,7 +4,7 @@ import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripHorizontal, Plus, Trash2 } from 'lucide-react';
+import { GripHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { BoardColumn, TaskStatus } from '@/types/database';
 import type { TaskWithAssignee } from '@/app/api/tasks/route';
 import { TaskCard } from './TaskCard';
@@ -17,6 +17,7 @@ interface KanbanColumnProps {
   isPrivileged: boolean;
   currentProfileId: string;
   onAddClick: () => void;
+  onEditColumn?: (column: BoardColumn) => void;
   onDeleteColumn?: (column: BoardColumn) => void;
   onOpenDetail: (task: TaskWithAssignee) => void;
   onEdit: (task: TaskWithAssignee) => void;
@@ -33,6 +34,7 @@ export function KanbanColumn({
   isPrivileged,
   currentProfileId,
   onAddClick,
+  onEditColumn,
   onDeleteColumn,
   onOpenDetail,
   onEdit,
@@ -99,6 +101,17 @@ export function KanbanColumn({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          {isPrivileged && onEditColumn && (
+            <button
+              type="button"
+              onClick={() => onEditColumn(column)}
+              title={`Edit ${column.label} column`}
+              aria-label={`Edit ${column.label} column`}
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-200/80 hover:text-slate-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          )}
           {!column.is_default && onDeleteColumn && (
             <button
               type="button"

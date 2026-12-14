@@ -63,6 +63,7 @@ function EmployeeTasksContent() {
 
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [addColumnOpen, setAddColumnOpen] = useState(false);
+  const [editingColumn, setEditingColumn] = useState<BoardColumn | null>(null);
   const [editingTask, setEditingTask] = useState<TaskWithAssignee | null>(null);
   const [deletingTask, setDeletingTask] = useState<TaskWithAssignee | null>(null);
   const [detailTask, setDetailTask] = useState<TaskWithAssignee | null>(null);
@@ -449,6 +450,10 @@ function EmployeeTasksContent() {
                           setEditingTask(null);
                           setTaskModalOpen(true);
                         }}
+                        onEditColumn={(c) => {
+                          setEditingColumn(c);
+                          setAddColumnOpen(true);
+                        }}
                         onDeleteColumn={handleDeleteColumn}
                         onOpenDetail={(t) => setDetailTask(t)}
                         onEdit={(t) => {
@@ -486,11 +491,22 @@ function EmployeeTasksContent() {
 
       {addColumnOpen && (
         <AddColumnModal
-          onClose={() => setAddColumnOpen(false)}
+          column={editingColumn}
+          onClose={() => {
+            setAddColumnOpen(false);
+            setEditingColumn(null);
+          }}
           onCreated={(col) => {
             setColumns((prev) => [...prev, col]);
             setAddColumnOpen(false);
+            setEditingColumn(null);
             showToast(`Column "${col.label}" added.`);
+          }}
+          onUpdated={(col) => {
+            setColumns((prev) => prev.map((c) => (c.id === col.id ? col : c)));
+            setAddColumnOpen(false);
+            setEditingColumn(null);
+            showToast(`Column renamed to "${col.label}".`);
           }}
         />
       )}
