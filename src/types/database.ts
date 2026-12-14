@@ -26,6 +26,7 @@ export interface Task {
   id: string;
   title: string;
   description: string | null;
+  links: string[];
   assignee_id: string | null;
   created_by: string | null;
   status: TaskStatus;

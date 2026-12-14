@@ -14,6 +14,7 @@ export async function PATCH(
     const body = (await request.json()) as {
       title?: string;
       description?: string | null;
+      links?: string[];
       assignee_id?: string | null;
       priority?: string;
       task_date?: string;
@@ -45,6 +46,12 @@ export async function PATCH(
 
     if (body.description !== undefined) {
       updates.description = body.description?.trim() || null;
+    }
+
+    if (body.links !== undefined) {
+      updates.links = Array.isArray(body.links)
+        ? body.links.map((l) => l.trim()).filter(Boolean)
+        : [];
     }
 
     if (body.assignee_id !== undefined) {

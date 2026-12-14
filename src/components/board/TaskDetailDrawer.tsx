@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, Calendar, Clock, History, User, X } from 'lucide-react';
+import { AlertCircle, Calendar, Clock, ExternalLink, History, Link2, User, X } from 'lucide-react';
 import type { TaskWithAssignee } from '@/app/api/tasks/route';
 import type { EnrichedTaskEvent } from '@/app/api/tasks/[id]/events/route';
 
@@ -95,6 +95,30 @@ export function TaskDetailDrawer({ task, onClose }: TaskDetailDrawerProps) {
               <p className="text-sm text-slate-700 dark:text-zinc-300 whitespace-pre-wrap">
                 {task.description}
               </p>
+            </div>
+          )}
+
+          {Array.isArray(task.links) && task.links.length > 0 && (
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mb-2">
+                <Link2 className="h-3.5 w-3.5" />
+                Project Links
+              </h3>
+              <ul className="space-y-1.5">
+                {task.links.map((url, idx) => (
+                  <li key={`${url}-${idx}`}>
+                    <a
+                      href={url.startsWith('http') ? url : `https://${url}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-indigo-600 dark:text-indigo-400 hover:underline break-all"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      <span>{url}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

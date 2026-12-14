@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  ExternalLink,
   Pencil,
   Trash2,
 } from 'lucide-react';
@@ -201,6 +202,43 @@ export function TaskCard({
           )}
         </div>
       </div>
+
+      {/* Description preview */}
+      {task.description && (
+        <p className="text-xs text-slate-600 dark:text-zinc-400 line-clamp-2 break-words">
+          {task.description}
+        </p>
+      )}
+
+      {/* Project Links */}
+      {Array.isArray(task.links) && task.links.length > 0 && (
+        <div
+          className="flex flex-wrap gap-1.5"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {task.links.map((url, idx) => {
+            let label = url;
+            try {
+              label = new URL(url).hostname.replace(/^www\./, '');
+            } catch {
+              // Keep raw string if not a full URL
+            }
+            return (
+              <a
+                key={`${url}-${idx}`}
+                href={url.startsWith('http') ? url : `https://${url}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/40 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 max-w-[160px]"
+              >
+                <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                <span className="truncate">{label}</span>
+              </a>
+            );
+          })}
+        </div>
+      )}
 
       {/* Badges & Dates */}
       <div className="flex flex-wrap items-center gap-1.5">

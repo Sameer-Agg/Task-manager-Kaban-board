@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Check, X } from 'lucide-react';
+import { AlertCircle, Check, Link2, Plus, Trash2, X } from 'lucide-react';
 import type { Profile, TaskPriority } from '@/types/database';
 import type { TaskWithAssignee } from '@/app/api/tasks/route';
 
@@ -37,6 +37,9 @@ export function TaskModal({
 
   const [title, setTitle] = useState(task?.title ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
+  const [links, setLinks] = useState<string[]>(
+    task?.links && task.links.length > 0 ? task.links : ['']
+  );
   const [selectedAssignees, setSelectedAssignees] = useState<string[]>(
     task?.assignee_id
       ? [task.assignee_id]
@@ -71,6 +74,8 @@ export function TaskModal({
       return;
     }
 
+    const cleanedLinks = links.map((l) => l.trim()).filter(Boolean);
+
     setSubmitting(true);
     try {
       if (isEdit && task) {
@@ -80,6 +85,7 @@ export function TaskModal({
           body: JSON.stringify({
             title: title.trim(),
             description: description.trim() || null,
+            links: cleanedLinks,
             assignee_id: singleAssignee || null,
             priority,
             task_date: taskDate,
@@ -100,6 +106,7 @@ export function TaskModal({
           body: JSON.stringify({
             title: title.trim(),
             description: description.trim() || null,
+            links: cleanedLinks,
             assignee_ids: selectedAssignees,
             priority,
             task_date: taskDate,
@@ -190,6 +197,57 @@ export function TaskModal({
               placeholder="Add details, links, or acceptance criteria..."
               className="w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-zinc-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
+          </div>
+
+          {/* Project Links */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                <Link2 className="h-3.5 w-3.5 text-slate-400" />
+                Project Links
+              </span>
+              <button
+                type="button"
+                onClick={() => setLinks((prev) => [...prev, ''])}
+                title="Add another link"
+                aria-label="Add another link"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-zinc-700 px-2 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add link</span>
+              </button>
+            </div>
+            <div className="space-y-2 max-h-36 overflow-y-auto pr-0.5">
+              {links.map((linkVal, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={linkVal}
+                    onChange={(e) =>
+                      setLinks((prev) =>
+                        prev.map((item, i) => (i === idx ? e.target.value : item))
+                      )
+                    }
+                    placeholder="https://github.com/org/repo or project URL"
+                    aria-label={`Project link ${idx + 1}`}
+                    className="flex-1 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-1.5 text-sm text-slate-900 dark:text-zinc-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  />
+                  {links.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLinks((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      title="Remove link"
+                      aria-label={`Remove link ${idx + 1}`}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Assignee */}

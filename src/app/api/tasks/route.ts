@@ -75,6 +75,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       title?: string;
       description?: string | null;
+      links?: string[];
       assignee_ids?: string[];
       priority?: string;
       task_date?: string;
@@ -84,6 +85,9 @@ export async function POST(request: Request) {
 
     const title = body.title?.trim() ?? '';
     const description = body.description?.trim() || null;
+    const links = Array.isArray(body.links)
+      ? body.links.map((l) => l.trim()).filter(Boolean)
+      : [];
     const priority = (body.priority ?? 'medium') as TaskPriority;
     const taskDate = body.task_date?.trim() ?? '';
     const dueDate = body.due_date?.trim() || null;
@@ -128,6 +132,7 @@ export async function POST(request: Request) {
       const row = {
         title,
         description,
+        links,
         assignee_id: assigneeId,
         created_by: actorId,
         status: 'assigned' as const,
