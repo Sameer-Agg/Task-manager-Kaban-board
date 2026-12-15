@@ -706,9 +706,9 @@ export default function BoardPage() {
                 items={columns.map((c) => `col:${c.key}`)}
                 strategy={horizontalListSortingStrategy}
               >
-                <div className="flex gap-5 overflow-x-auto pb-4 items-start">
+                <div className="flex flex-col md:flex-row gap-4 md:gap-5 md:overflow-x-auto pb-4 items-stretch md:items-start">
                   {columns.map((col) => (
-                    <div key={col.key} className="w-80 shrink-0 sm:flex-1 sm:min-w-[280px]">
+                    <div key={col.key} className="w-full md:w-80 md:shrink-0 lg:flex-1 lg:min-w-[280px]">
                       <KanbanColumn
                         column={col}
                         allColumns={columns}
