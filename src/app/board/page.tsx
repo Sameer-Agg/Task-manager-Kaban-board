@@ -89,6 +89,7 @@ export default function BoardPage() {
 
   // Modals / Drawers
   const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [defaultTaskStatus, setDefaultTaskStatus] = useState<TaskStatus>('assigned');
   const [addColumnOpen, setAddColumnOpen] = useState(false);
   const [editingColumn, setEditingColumn] = useState<BoardColumn | null>(null);
   const [editingTask, setEditingTask] = useState<TaskWithAssignee | null>(null);
@@ -506,6 +507,7 @@ export default function BoardPage() {
                 type="button"
                 onClick={() => {
                   setEditingTask(null);
+                  setDefaultTaskStatus('assigned');
                   setTaskModalOpen(true);
                 }}
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
@@ -716,6 +718,7 @@ export default function BoardPage() {
                         currentProfileId={profile.id}
                         onAddClick={() => {
                           setEditingTask(null);
+                          setDefaultTaskStatus(col.key);
                           setTaskModalOpen(true);
                         }}
                         onEditColumn={(c) => {
@@ -782,6 +785,7 @@ export default function BoardPage() {
           task={editingTask}
           activeEmployees={activeEmployees}
           actorId={profile.id}
+          defaultStatus={defaultTaskStatus}
           onClose={() => {
             setTaskModalOpen(false);
             setEditingTask(null);

@@ -62,6 +62,7 @@ function EmployeeTasksContent() {
   const [selectedDate, setSelectedDate] = useState<string>('');
 
   const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [defaultTaskStatus, setDefaultTaskStatus] = useState<TaskStatus>('assigned');
   const [addColumnOpen, setAddColumnOpen] = useState(false);
   const [editingColumn, setEditingColumn] = useState<BoardColumn | null>(null);
   const [editingTask, setEditingTask] = useState<TaskWithAssignee | null>(null);
@@ -416,6 +417,7 @@ function EmployeeTasksContent() {
                   type="button"
                   onClick={() => {
                     setEditingTask(null);
+                    setDefaultTaskStatus('assigned');
                     setTaskModalOpen(true);
                   }}
                   className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
@@ -448,6 +450,7 @@ function EmployeeTasksContent() {
                         currentProfileId={profile.id}
                         onAddClick={() => {
                           setEditingTask(null);
+                          setDefaultTaskStatus(col.key);
                           setTaskModalOpen(true);
                         }}
                         onEditColumn={(c) => {
@@ -517,6 +520,7 @@ function EmployeeTasksContent() {
           activeEmployees={profiles.filter((p) => p.is_active)}
           actorId={profile.id}
           defaultAssigneeId={employee.id}
+          defaultStatus={defaultTaskStatus}
           onClose={() => {
             setTaskModalOpen(false);
             setEditingTask(null);

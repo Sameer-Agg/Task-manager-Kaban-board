@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, Check, Link2, Plus, Trash2, X } from 'lucide-react';
-import type { Profile, TaskPriority } from '@/types/database';
+import type { Profile, TaskPriority, TaskStatus } from '@/types/database';
 import type { TaskWithAssignee } from '@/app/api/tasks/route';
 
 interface TaskModalProps {
@@ -11,6 +11,7 @@ interface TaskModalProps {
   activeEmployees: Profile[];
   actorId: string;
   defaultAssigneeId?: string;
+  defaultStatus?: TaskStatus;
   onClose: () => void;
   onCreated: (tasks: TaskWithAssignee[]) => void;
   onUpdated: (task: TaskWithAssignee) => void;
@@ -29,6 +30,7 @@ export function TaskModal({
   activeEmployees,
   actorId,
   defaultAssigneeId,
+  defaultStatus = 'assigned',
   onClose,
   onCreated,
   onUpdated,
@@ -109,6 +111,7 @@ export function TaskModal({
             links: cleanedLinks,
             assignee_ids: selectedAssignees,
             priority,
+            status: defaultStatus,
             task_date: taskDate,
             due_date: dueDate || null,
             actor_id: actorId,

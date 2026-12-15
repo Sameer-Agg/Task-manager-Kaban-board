@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { validateActorRole } from '@/lib/security';
+import { computeTimestampsForStatus } from '@/lib/board-helpers';
 import type { Profile, Task, TaskPriority } from '@/types/database';
 
 const VALID_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high'];
@@ -78,6 +79,7 @@ export async function POST(request: Request) {
       links?: string[];
       assignee_ids?: string[];
       priority?: string;
+      status?: string;
       task_date?: string;
       due_date?: string | null;
       actor_id?: string | null;
@@ -85,6 +87,7 @@ export async function POST(request: Request) {
 
     const title = body.title?.trim() ?? '';
     const description = body.description?.trim() || null;
+    const targetStatus = body.status?.trim() || 'assigned';
     const links = Array.isArray(body.links)
       ? body.links.map((l) => l.trim()).filter(Boolean)
       : [];
@@ -114,11 +117,22 @@ export async function POST(request: Request) {
 
     const supabase = createAdminClient();
 
-    // Find current max position in the 'assigned' column
+    // Validate target status exists in board_columns
+    const { data: colRow } = await supabase
+      .from('board_columns')
+      .select('key')
+      .eq('key', targetStatus)
+      .maybeSingle();
+
+    if (!colRow) {
+      return NextResponse.json({ error: 'Invalid target column.' }, { status: 400 });
+    }
+
+    // Find current max position in the target column
     const { data: maxPosRow } = await supabase
       .from('tasks')
       .select('position')
-      .eq('status', 'assigned')
+      .eq('status', targetStatus)
       .order('position', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -127,6 +141,12 @@ export async function POST(request: Request) {
 
     const targets: (string | null)[] =
       assigneeIds.length > 0 ? assigneeIds : [null];
+    const nowIso = new Date().toISOString();
+    const timestamps = computeTimestampsForStatus(
+      { started_at: null, completed_at: null },
+      targetStatus,
+      nowIso
+    );
 
     const rowsToInsert = targets.map((assigneeId) => {
       const row = {
@@ -135,11 +155,12 @@ export async function POST(request: Request) {
         links,
         assignee_id: assigneeId,
         created_by: actorId,
-        status: 'assigned' as const,
+        status: targetStatus,
         priority,
         task_date: taskDate,
         due_date: dueDate,
         position: nextPosition,
+        ...timestamps,
       };
       nextPosition += 1;
       return row;
@@ -164,7 +185,7 @@ export async function POST(request: Request) {
         task_id: t.id,
         actor_id: actorId ?? t.assignee_id,
         from_status: null,
-        to_status: 'assigned' as const,
+        to_status: targetStatus,
         note:
           targets.length > 1
             ? `Task created (bulk assigned to ${targets.length} employees)`

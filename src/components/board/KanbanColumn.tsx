@@ -62,6 +62,7 @@ export function KanbanColumn({
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
+    borderColor: isOver ? undefined : column.color,
   };
 
   return (
@@ -72,12 +73,12 @@ export function KanbanColumn({
       }}
       style={style}
       aria-label={column.label}
-      className={`rounded-xl border p-3.5 transition-colors min-h-[260px] flex flex-col ${
+      className={`rounded-xl border-2 p-3.5 transition-colors min-h-[260px] flex flex-col ${
         isColumnDragging ? 'opacity-50 ring-2 ring-indigo-500 z-20' : ''
       } ${
         isOver
           ? 'border-indigo-400 bg-indigo-50/40 dark:border-indigo-600 dark:bg-indigo-950/20'
-          : 'border-slate-200 dark:border-zinc-800 bg-slate-100/70 dark:bg-zinc-900/60'
+          : 'bg-slate-100/70 dark:bg-zinc-900/60'
       }`}
     >
       <div className="flex items-center justify-between px-1 pb-3 gap-2">
